@@ -46,6 +46,14 @@ main{visibility:hidden}
 main.ready{visibility:visible}
 #intro{position:fixed;inset:0;width:100%;height:100%;z-index:20;background:#030103;pointer-events:none;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
+/* saaf text */
+canvas#orb{opacity:.5}
+body{color:#fff}
+h1{color:#fff;text-shadow:0 2px 4px #000,0 0 14px #000}
+main>p{color:#fff;font-size:17px;font-weight:600;line-height:1.5;background:#000b;border-radius:14px;padding:10px 14px;text-shadow:0 1px 3px #000}
+main>p:empty{display:none}
+nav a,main .xt:not(iframe){background-color:#08040ef2;color:#fff;opacity:1;text-shadow:0 1px 3px #000}
+nav a{font-size:17px;font-weight:700}
 </style><script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/brands.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/solid.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/fontawesome.min.js"></script>
@@ -328,7 +336,30 @@ function fixUrl(v){
   if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v="https://"+v;
   try{const u=new URL(v);return ["https:","http:","mailto:","tel:"].includes(u.protocol)?u.href:""}catch(e){return ""}
 }
+function extras(d,x){
+  d.querySelectorAll(".xt").forEach(n=>n.remove());
+  const main=d.querySelector("main"),ph=d.querySelector(".ph"),nav=d.querySelector("nav"),box="box-sizing:border-box;width:100%;margin:12px 0;padding:12px 16px;border-radius:18px;background:#07030acc;border:1px solid #ffffff33;color:#fff;font:600 15px system-ui;text-align:center;display:block;text-decoration:none";
+  const el=(tag,text,css)=>{const n=d.createElement(tag);n.className="xt";n.textContent=text||"";n.style.cssText=css===undefined?box:css;return n};
+  if(x.ann)main.appendChild(el("div","📢 "+x.ann));
+  if(x.live){const u=fixUrl(x.liveUrl),n=el(u?"a":"div","🔴 LIVE abhi",box+";background:#d60f2c");if(u){n.href=u;n.target="_blank";n.rel="noopener noreferrer"}main.appendChild(n)}
+  const m=String(x.video||"").match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})/);
+  if(m){const f=el("iframe","","width:100%;aspect-ratio:16/9;border:0;border-radius:18px;margin:12px 0");f.src="https://www.youtube-nocookie.com/embed/"+m[1];f.title="Latest video";f.allowFullscreen=true;f.loading="lazy";main.appendChild(f)}
+  for(const [label,id] of [["Gaming ID",x.gameid]]){
+    if(!id)continue;const b=el("button",label+": "+id+"  📋");b.type="button";
+    b.onclick=()=>navigator.clipboard.writeText(id).then(()=>{b.textContent=label+" copy ho gayi ✅"}).catch(()=>{});
+    main.appendChild(b);
+  }
+  if(x.share){const b=el("button","","width:52px;height:52px;margin:6px auto 12px;display:grid;place-items:center;border-radius:50%;background:#07030acc;border:1px solid #ffffff44;color:#fff;font-size:20px;padding:0");
+    b.type="button";b.setAttribute("aria-label","Page share karein");
+    const icon=()=>{const i=d.createElement("i");i.className="fa-solid fa-share-nodes";i.setAttribute("aria-hidden","true");b.replaceChildren(i)};icon();
+    b.onclick=()=>{if(navigator.share)navigator.share({title:d.title,url:location.href}).catch(()=>{});else navigator.clipboard.writeText(location.href).then(()=>{b.textContent="✅";setTimeout(icon,1500)}).catch(()=>{})};
+    nav.after(b)}
+  nav.onclick=e=>{const a=e.target.closest("a");if(!a||!x.count)return;
+    const k=a.textContent.trim().replace(/[.#$\[\]\/]/g,"_").slice(0,40)||"link";
+    fetch("https://bio-website-d0ef0-default-rtdb.firebaseio.com/clicks.json",{method:"PATCH",keepalive:true,body:JSON.stringify({[k]:{".sv":{increment:1}}})}).catch(()=>{})};
+}
 function render(d,data){
+  extras(d,data.x||{});
   const q=x=>d.querySelector(x),name=data.name||"Aapka Naam";
   d.title=name+" | My Links";q("h1").textContent=name;
   const bio=q("main p");bio.textContent=data.bio||"";bio.style.whiteSpace="pre-line";
